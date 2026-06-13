@@ -76,7 +76,7 @@ export default async function handler(req, res) {
       openrouter: 'OPENROUTER_API_KEY', gemini: 'GEMINI_API_KEY',
       nvidia: 'NVIDIA_API_KEY', openai: 'OPENAI_API_KEY', anthropic: 'ANTHROPIC_API_KEY'
     };
-    providers = ['openrouter', 'gemini', 'nvidia', 'openai', 'anthropic']
+    providers = ['nvidia', 'openrouter', 'gemini', 'openai', 'anthropic']
       .filter(p => process.env[KEY_ENV[p]]);
     if (providers.length === 0) providers = ['gemini'];
   }
