@@ -1,0 +1,15 @@
+{
+  "name": "chatbot-tkmv",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chatbot AI tư vấn cho TongKhoMaVach.VN — Vercel Serverless (độc lập với .com)",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build:kb": "node scripts/build-knowledge.mjs",
+    "dev": "vercel dev"
+  },
+  "license": "UNLICENSED"
+}

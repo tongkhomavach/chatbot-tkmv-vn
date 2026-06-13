@@ -1,0 +1,19 @@
+# Secrets — KHÔNG BAO GIỜ commit
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel
+
+# Node
+node_modules/
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Legacy PHP backend của .com (đã thay bằng api/chat.js) — không đưa lên repo .vn
+config.php
+rate_limits/
