@@ -65,7 +65,7 @@ export default async function handler(req, res) {
   const userMessage = String(body.message).trim().slice(0, MAX_MSG_LEN);
   const history = Array.isArray(body.history) ? body.history.slice(-MAX_HISTORY) : [];
 
-  const systemPrompt = buildSystemPrompt(KB);
+  const systemPrompt = buildSystemPrompt(KB, userMessage);
 
   // Danh sách provider: lấy từ AI_PROVIDER nếu có; nếu trống → tự dùng MỌI provider
   // đang có key (ưu tiên openrouter trước gemini vì gemini free hay dính 429).
@@ -116,13 +116,47 @@ function json(res, code, success, response, provider) {
   });
 }
 
+// ===================== RETRIEVAL =====================
+// Bỏ dấu tiếng Việt để so khớp (memor, máy, in...)
+function deburr(s) {
+  return (s || '').toLowerCase().normalize('NFD')
+    .replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+}
+// Chọn ~N sản phẩm liên quan nhất tới câu hỏi (thay vì gửi cả 259)
+const STOPWORDS = new Set(['may', 'va', 'co', 'cho', 'toi', 'ban', 'can', 'tu', 'van',
+  'gia', 'la', 'khong', 'hang', 'cua', 'cai', 'nao', 'the', 'duoc', 'minh', 'xin',
+  'muon', 'mua', 'tim', 'loai', 'gium', 'giup', 'em', 'anh', 'chi', 'shop']);
+function pickRelevantProducts(kb, message, n = 24) {
+  const all = kb.products || [];
+  const q = [...new Set(deburr(message).split(/[^a-z0-9]+/)
+    .filter(w => w.length >= 2 && !STOPWORDS.has(w)))];
+  if (!q.length) return (kb.featured_products || all).slice(0, n);
+  const scored = all.map(p => {
+    const name = deburr(p.name), specs = deburr(p.specs), cat = deburr(p.category);
+    let s = 0;
+    for (const w of q) {
+      if (name.includes(w)) s += 3;
+      if (specs.includes(w)) s += 1;
+      if (cat.includes(w)) s += 1;
+    }
+    return { p, s };
+  }).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
+  let list = scored.slice(0, n).map(x => x.p);
+  if (list.length < 8) {
+    const extra = (kb.featured_products || []).filter(f => !list.some(l => l.url === f.url));
+    list = list.concat(extra).slice(0, Math.max(n, 12));
+  }
+  return list;
+}
+
 // ===================== SYSTEM PROMPT =====================
-function buildSystemPrompt(kb) {
+function buildSystemPrompt(kb, userMessage) {
   const c = kb.company;
   const cats = (kb.categories || []).map(x => `- ${x.name} (${x.count} sản phẩm)`).join('\n');
 
-  // Danh sách sản phẩm gọn: Tên — thông số — link
-  const prods = (kb.products || [])
+  // Chỉ đưa sản phẩm LIÊN QUAN tới câu hỏi (prompt gọn → nhanh & rẻ hơn)
+  const relevant = pickRelevantProducts(kb, userMessage);
+  const prods = relevant
     .map(p => `• ${p.name}${p.specs ? ' — ' + p.specs : ''} → ${p.url}`)
     .join('\n');
 
@@ -141,7 +175,7 @@ function buildSystemPrompt(kb) {
 ## NHÓM SẢN PHẨM
 ${cats}
 
-## DANH SÁCH SẢN PHẨM (dùng để tư vấn & dẫn link CHÍNH XÁC)
+## SẢN PHẨM LIÊN QUAN NHẤT TỚI CÂU HỎI (dùng để tư vấn & dẫn link CHÍNH XÁC; tổng kho còn ${kb.product_count || 'nhiều'} sản phẩm tại ${c.website})
 ${prods}
 
 ## CÂU HỎI THƯỜNG GẶP
@@ -226,7 +260,7 @@ async function callGemini(systemPrompt, userMessage, history) {
   const payload = {
     contents,
     systemInstruction: { parts: [{ text: systemPrompt }] },
-    generationConfig: { temperature: 0.7, maxOutputTokens: 8192, topP: 0.95 }
+    generationConfig: { temperature: 0.7, maxOutputTokens: Math.max(MAX_TOKENS, 2048), topP: 0.95 }
   };
   if (model.includes('preview') || model.includes('thinking')) {
     payload.generationConfig.thinkingConfig = { thinkingBudget: 1024 };
