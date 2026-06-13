@@ -166,15 +166,7 @@ function callProvider(provider, systemPrompt, userMessage, history) {
     case 'gemini': return callGemini(systemPrompt, userMessage, history);
     case 'anthropic': return callAnthropic(systemPrompt, userMessage, history);
     case 'openrouter':
-      return callOpenAICompatible({
-        url: 'https://openrouter.ai/api/v1/chat/completions',
-        apiKey: process.env.OPENROUTER_API_KEY,
-        model: process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free',
-        extraHeaders: {
-          'HTTP-Referer': 'https://tongkhomavach.vn',
-          'X-Title': 'TongKhoMaVach Chatbot'
-        }
-      }, systemPrompt, userMessage, history);
+      return callOpenRouter(systemPrompt, userMessage, history);
     case 'nvidia':
       return callOpenAICompatible({
         url: 'https://integrate.api.nvidia.com/v1/chat/completions',
@@ -192,6 +184,25 @@ function callProvider(provider, systemPrompt, userMessage, history) {
 }
 
 function msgText(m) { return m && (m.text || m.message) || ''; }
+
+// OpenRouter: thử lần lượt nhiều model free (model nào rảnh thì dùng)
+async function callOpenRouter(systemPrompt, userMessage, history) {
+  const models = (process.env.OPENROUTER_MODEL ||
+    'google/gemini-2.0-flash-exp:free,meta-llama/llama-3.3-70b-instruct:free,mistralai/mistral-small-3.2-24b-instruct:free,deepseek/deepseek-chat-v3-0324:free'
+  ).split(',').map(s => s.trim()).filter(Boolean);
+  let lastErr = null;
+  for (const model of models) {
+    try {
+      return await callOpenAICompatible({
+        url: 'https://openrouter.ai/api/v1/chat/completions',
+        apiKey: process.env.OPENROUTER_API_KEY,
+        model,
+        extraHeaders: { 'HTTP-Referer': 'https://tongkhomavach.vn', 'X-Title': 'TongKhoMaVach Chatbot' }
+      }, systemPrompt, userMessage, history);
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error('OpenRouter: no model available');
+}
 
 async function fetchWithTimeout(url, opts, ms = 45000) {
   const ctrl = new AbortController();
