@@ -66,8 +66,20 @@ export default async function handler(req, res) {
   const history = Array.isArray(body.history) ? body.history.slice(-MAX_HISTORY) : [];
 
   const systemPrompt = buildSystemPrompt(KB);
-  const providers = (process.env.AI_PROVIDER || 'gemini')
+
+  // Danh sách provider: lấy từ AI_PROVIDER nếu có; nếu trống → tự dùng MỌI provider
+  // đang có key (ưu tiên openrouter trước gemini vì gemini free hay dính 429).
+  let providers = (process.env.AI_PROVIDER || '')
     .split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  if (providers.length === 0) {
+    const KEY_ENV = {
+      openrouter: 'OPENROUTER_API_KEY', gemini: 'GEMINI_API_KEY',
+      nvidia: 'NVIDIA_API_KEY', openai: 'OPENAI_API_KEY', anthropic: 'ANTHROPIC_API_KEY'
+    };
+    providers = ['openrouter', 'gemini', 'nvidia', 'openai', 'anthropic']
+      .filter(p => process.env[KEY_ENV[p]]);
+    if (providers.length === 0) providers = ['gemini'];
+  }
 
   const attempts = [];
   for (const provider of providers) {
