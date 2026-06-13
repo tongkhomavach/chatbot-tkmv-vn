@@ -33,6 +33,26 @@ export default async function handler(req, res) {
   setCors(req, res);
 
   if (req.method === 'OPTIONS') { res.status(204).end(); return; }
+
+  // GET = chẩn đoán cấu hình (chỉ báo CÓ/KHÔNG key, KHÔNG lộ giá trị)
+  if (req.method === 'GET') {
+    return res.status(200).json({
+      ok: true,
+      AI_PROVIDER: process.env.AI_PROVIDER || '(unset → mặc định gemini)',
+      keys_present: {
+        gemini: !!process.env.GEMINI_API_KEY,
+        openrouter: !!process.env.OPENROUTER_API_KEY,
+        nvidia: !!process.env.NVIDIA_API_KEY,
+        openai: !!process.env.OPENAI_API_KEY,
+        anthropic: !!process.env.ANTHROPIC_API_KEY
+      },
+      models: {
+        gemini: process.env.GEMINI_MODEL || '(mặc định gemini-2.0-flash)',
+        openrouter: process.env.OPENROUTER_MODEL || '(mặc định llama-3.3-70b:free)'
+      }
+    });
+  }
+
   if (req.method !== 'POST') { return json(res, 405, false, 'Method not allowed'); }
 
   // Parse body (Vercel tự parse JSON, nhưng phòng trường hợp string)
@@ -49,22 +69,30 @@ export default async function handler(req, res) {
   const providers = (process.env.AI_PROVIDER || 'gemini')
     .split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 
-  let lastError = null;
+  const attempts = [];
   for (const provider of providers) {
     try {
       const text = await callProvider(provider, systemPrompt, userMessage, history);
       if (text && text.trim()) {
         return json(res, 200, true, text.trim(), provider);
       }
+      attempts.push({ provider, error: 'empty response' });
     } catch (e) {
-      lastError = e;
+      attempts.push({ provider, error: e.message });
       console.error(`[chatbot] provider "${provider}" failed:`, e.message);
     }
   }
 
   // Tất cả provider lỗi → fallback theo từ khóa (luôn trả 200 để widget hiển thị)
-  console.error('[chatbot] all providers failed:', lastError && lastError.message);
-  return json(res, 200, true, getFallbackResponse(userMessage), 'fallback');
+  console.error('[chatbot] all providers failed:', JSON.stringify(attempts));
+  const payload = {
+    success: true,
+    response: getFallbackResponse(userMessage),
+    provider: 'fallback',
+    timestamp: new Date().toTimeString().slice(0, 8)
+  };
+  if (body.debug) payload.attempts = attempts; // chỉ trả chi tiết lỗi khi {"debug":true}
+  return res.status(200).json(payload);
 }
 
 function json(res, code, success, response, provider) {
