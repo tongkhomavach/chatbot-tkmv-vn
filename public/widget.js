@@ -1,13 +1,3 @@
-/**
- * TKMV Chatbot Widget — TongKhoMaVach.VN
- *
- * Nhúng 1 dòng vào site .vn:
- *   <script src="https://<domain-vercel>/widget.js" defer></script>
- *
- * - Tự suy ra endpoint API từ origin của chính file widget.js (không cần sửa URL).
- *   Có thể override: window.TKMV_CHATBOT_CONFIG = { apiUrl: '...' } TRƯỚC khi load script.
- * - Vị trí xếp chồng dọc: nút chat dưới cùng, KHÔNG đè nút Zalo nổi / sticky footer mobile.
- */
 (function () {
   'use strict';
   if (window.__tkmvChatLoaded) return;
@@ -34,7 +24,7 @@
   var CONFIG = {
     apiUrl: resolveApiUrl(),
     botName: USER.botName || 'TKMV Assistant',
-    welcomeMessage: USER.welcomeMessage || 'Xin chào anh/chị! 👋 Em là AI Assistant của Tổng Kho Mã Vạch.\n\nEm có thể hỗ trợ tư vấn về:\n• Máy quét mã vạch\n• Máy in tem nhãn mã vạch\n• Máy kiểm kho (PDA)\n• Máy in hóa đơn, decal, ribbon\n\nAnh/chị cần tìm hiểu sản phẩm nào ạ?',
+    welcomeMessage: USER.welcomeMessage || 'Xin chào anh/chị! 👋 Em là trợ lý tư vấn nhanh của Tongkhomavach.VN.\n\nEm có thể hỗ trợ tư vấn về:\n• Máy quét mã vạch\n• Máy in tem nhãn mã vạch\n• Máy kiểm kho (PDA)\n• Máy in hóa đơn, decal, ribbon\n\nAnh/chị cần tìm hiểu sản phẩm nào ạ?',
     quickQuestions: USER.quickQuestions || [
       'Tư vấn máy quét mã vạch cho cửa hàng',
       'Máy kiểm kho PDA cho kho hàng',
