@@ -1,0 +1,14 @@
+Nhúng vào website .vn
+Thêm 1 dòng trước thẻ </body> của các trang:
+
+<script src="https://chatbot-tkmv.vn/widget.js" defer></script>
+(Thay chatbot-tkmv.vn bằng domain Vercel thực tế sau khi deploy.)
+
+
+Còn 2 việc của bạn
+Upload script-product.js + script-index.js lên hosting tongkhomavach.vn → chatbot mới hiện trên web thật (2 file này đã bật sẵn ENABLE_CHATBOT=true + đúng domain Vercel).
+Thu hồi 2 key cũ đã lộ (Gemini AIzaSyCuYx..., OpenAI sk-proj-7Fym...) nếu chưa làm.
+Mẹo vận hành
+Thêm sản phẩm mới: chạy node scripts/build-knowledge.mjs trong folder chatbot → git commit + push → Vercel tự deploy lại, chatbot biết sản phẩm mới ngay.
+Chẩn đoán bất kỳ lúc nào: mở https://chatbot-tkmv-vn.vercel.app/api/chat (GET) xem key nào đang có.
+Bạn muốn tôi hỗ trợ gì thêm không — ví dụ tinh chỉnh câu chào, thêm gợi ý câu hỏi nhanh, hay đổi màu/vị trí widget?

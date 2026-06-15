@@ -48,16 +48,21 @@ Widget **tự nhận** endpoint API từ origin của chính nó — không cầ
 > Trong dự án .vn, loader đã được gắn sẵn (tắt) trong `script-product.js` và `script-index.js`.
 > Sau khi deploy xong: đổi `ENABLE_CHATBOT = false` → `true` và cập nhật `WIDGET_URL` trong 2 file đó.
 
-## 4. Providers AI hỗ trợ
-| Provider | Loại | Ghi chú |
-|----------|------|---------|
-| `gemini` | Google native | Mặc định, nhanh & rẻ |
-| `openrouter` | OpenAI-compatible | Có nhiều model **FREE** (`:free`) |
-| `nvidia` | OpenAI-compatible | NVIDIA NIM, free tier |
-| `openai` | OpenAI | Tùy chọn |
-| `anthropic` | Claude | Tùy chọn |
+## 4. Providers AI hỗ trợ (xoay vòng khi hết token)
+| Provider | Lấy key tại | Ghi chú |
+|----------|-------------|---------|
+| `nvidia` | build.nvidia.com | FREE, ổn định (đang dùng chính) |
+| `groq` | console.groq.com | **FREE, rất nhanh** (khuyến nghị thêm) |
+| `cerebras` | cloud.cerebras.ai | FREE, cực nhanh |
+| `mistral` | console.mistral.ai | FREE tier |
+| `openrouter` | openrouter.ai | Nhiều model `:free` (hay 429 nếu chưa nạp credit) |
+| `gemini` | aistudio.google.com | Free hay 429 |
+| `github` | github.com/marketplace/models | FREE với GitHub token |
+| `openai` / `anthropic` | — | Trả phí, tùy chọn |
 
-`AI_PROVIDER` nhận danh sách cách nhau bởi dấu phẩy → thử lần lượt, cái nào lỗi/hết quota thì sang cái kế. Tất cả lỗi → trả lời fallback theo từ khóa (không bao giờ "chết" trước người dùng).
+**Cơ chế xoay vòng:** để trống `AI_PROVIDER` → tự dùng MỌI provider có key theo thứ tự trên; provider nào hết token/429 thì **tự rớt sang cái kế tiếp** trong cùng 1 request. Tất cả lỗi → fallback theo từ khóa (không bao giờ "chết"). Càng thêm nhiều key free → càng bền. Muốn ép thứ tự: `AI_PROVIDER=groq,cerebras,nvidia`.
+
+> Mẹo: thêm 2–3 key free (vd NVIDIA + Groq + Cerebras) là gần như không bao giờ hết token đồng thời.
 
 ## 5. Cập nhật knowledge base khi thêm sản phẩm
 ```bash

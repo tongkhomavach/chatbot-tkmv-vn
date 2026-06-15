@@ -12,6 +12,14 @@ const MAX_HISTORY = 10;
 const MAX_MSG_LEN = 2000;
 const MAX_TOKENS = parseInt(process.env.MAX_TOKENS || '1024', 10);
 
+// Provider hỗ trợ + biến env chứa key. Thứ tự = ưu tiên khi auto-detect (free/nhanh/ổn định trước).
+const KEY_ENV = {
+  nvidia: 'NVIDIA_API_KEY', groq: 'GROQ_API_KEY', cerebras: 'CEREBRAS_API_KEY',
+  mistral: 'MISTRAL_API_KEY', openrouter: 'OPENROUTER_API_KEY', gemini: 'GEMINI_API_KEY',
+  github: 'GITHUB_MODELS_TOKEN', openai: 'OPENAI_API_KEY', anthropic: 'ANTHROPIC_API_KEY'
+};
+const PROVIDER_ORDER = ['nvidia', 'groq', 'cerebras', 'mistral', 'openrouter', 'gemini', 'github', 'openai', 'anthropic'];
+
 // ===================== CORS =====================
 function allowedOrigins() {
   return (process.env.ALLOWED_ORIGINS ||
@@ -38,18 +46,11 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     return res.status(200).json({
       ok: true,
-      AI_PROVIDER: process.env.AI_PROVIDER || '(unset → mặc định gemini)',
-      keys_present: {
-        gemini: !!process.env.GEMINI_API_KEY,
-        openrouter: !!process.env.OPENROUTER_API_KEY,
-        nvidia: !!process.env.NVIDIA_API_KEY,
-        openai: !!process.env.OPENAI_API_KEY,
-        anthropic: !!process.env.ANTHROPIC_API_KEY
-      },
-      models: {
-        gemini: process.env.GEMINI_MODEL || '(mặc định gemini-2.0-flash)',
-        openrouter: process.env.OPENROUTER_MODEL || '(mặc định llama-3.3-70b:free)'
-      }
+      AI_PROVIDER: process.env.AI_PROVIDER || '(unset → auto-detect theo key)',
+      auto_order: PROVIDER_ORDER.filter(p => process.env[KEY_ENV[p]]),
+      keys_present: Object.fromEntries(
+        PROVIDER_ORDER.map(p => [p, !!process.env[KEY_ENV[p]]])
+      )
     });
   }
 
@@ -68,16 +69,12 @@ export default async function handler(req, res) {
   const systemPrompt = buildSystemPrompt(KB, userMessage);
 
   // Danh sách provider: lấy từ AI_PROVIDER nếu có; nếu trống → tự dùng MỌI provider
-  // đang có key (ưu tiên openrouter trước gemini vì gemini free hay dính 429).
+  // đang có key, theo thứ tự ưu tiên (free & nhanh & ổn định trước). Provider nào
+  // hết token/429 sẽ tự rớt sang cái kế tiếp = xoay vòng.
   let providers = (process.env.AI_PROVIDER || '')
     .split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   if (providers.length === 0) {
-    const KEY_ENV = {
-      openrouter: 'OPENROUTER_API_KEY', gemini: 'GEMINI_API_KEY',
-      nvidia: 'NVIDIA_API_KEY', openai: 'OPENAI_API_KEY', anthropic: 'ANTHROPIC_API_KEY'
-    };
-    providers = ['nvidia', 'openrouter', 'gemini', 'openai', 'anthropic']
-      .filter(p => process.env[KEY_ENV[p]]);
+    providers = PROVIDER_ORDER.filter(p => process.env[KEY_ENV[p]]);
     if (providers.length === 0) providers = ['gemini'];
   }
 
@@ -206,6 +203,30 @@ function callProvider(provider, systemPrompt, userMessage, history) {
         url: 'https://integrate.api.nvidia.com/v1/chat/completions',
         apiKey: process.env.NVIDIA_API_KEY,
         model: process.env.NVIDIA_MODEL || 'meta/llama-3.1-70b-instruct'
+      }, systemPrompt, userMessage, history);
+    case 'groq': // Groq Cloud — free, rất nhanh
+      return callOpenAICompatible({
+        url: 'https://api.groq.com/openai/v1/chat/completions',
+        apiKey: process.env.GROQ_API_KEY,
+        model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile'
+      }, systemPrompt, userMessage, history);
+    case 'cerebras': // Cerebras — free, cực nhanh
+      return callOpenAICompatible({
+        url: 'https://api.cerebras.ai/v1/chat/completions',
+        apiKey: process.env.CEREBRAS_API_KEY,
+        model: process.env.CEREBRAS_MODEL || 'llama-3.3-70b'
+      }, systemPrompt, userMessage, history);
+    case 'mistral': // Mistral La Plateforme — free tier
+      return callOpenAICompatible({
+        url: 'https://api.mistral.ai/v1/chat/completions',
+        apiKey: process.env.MISTRAL_API_KEY,
+        model: process.env.MISTRAL_MODEL || 'mistral-small-latest'
+      }, systemPrompt, userMessage, history);
+    case 'github': // GitHub Models — free với GitHub token
+      return callOpenAICompatible({
+        url: 'https://models.inference.ai.azure.com/chat/completions',
+        apiKey: process.env.GITHUB_MODELS_TOKEN,
+        model: process.env.GITHUB_MODEL || 'gpt-4o-mini'
       }, systemPrompt, userMessage, history);
     case 'openai':
     default:
