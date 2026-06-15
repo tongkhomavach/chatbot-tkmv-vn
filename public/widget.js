@@ -64,7 +64,7 @@
     #tkmv-chat-toggle.open::before { animation: none; }\
     @keyframes tkmv-pulse { 0% { transform: scale(1); opacity: .35; } 100% { transform: scale(1.55); opacity: 0; } }\
     /* ===== Window (liquid glass) ===== */\
-    #tkmv-chat-window { display: none; position: absolute; bottom: 76px; ' + pos + ': 0; width: 384px; max-width: calc(100vw - 32px); height: 540px; max-height: calc(100vh - 120px); border-radius: 26px; overflow: hidden; flex-direction: column; background: rgba(255,255,255,0.72); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); box-shadow: 0 24px 70px rgba(8,22,58,0.30), 0 2px 10px rgba(8,22,58,0.12); animation: tkmv-slideUp .35s cubic-bezier(.2,.8,.2,1); }\
+    #tkmv-chat-window { display: none; position: absolute; bottom: 76px; ' + pos + ': 0; width: 384px; max-width: calc(100vw - 32px); height: 540px; max-height: calc(100vh - 120px); border-radius: 14px; overflow: hidden; flex-direction: column; background: rgba(255,255,255,0.72); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); box-shadow: 0 24px 70px rgba(8,22,58,0.30), 0 2px 10px rgba(8,22,58,0.12); animation: tkmv-slideUp .35s cubic-bezier(.2,.8,.2,1); }\
     #tkmv-chat-window.visible { display: flex; }\
     @keyframes tkmv-slideUp { from { opacity: 0; transform: translateY(24px) scale(.98);} to { opacity:1; transform: translateY(0) scale(1);} }\
     /* ===== Header ===== */\
@@ -79,26 +79,26 @@
     #tkmv-chat-messages { flex:1; overflow-y:auto; padding:18px 16px; display:flex; flex-direction:column; gap:12px; background:transparent; }\
     #tkmv-chat-messages::-webkit-scrollbar { width:5px; }\
     #tkmv-chat-messages::-webkit-scrollbar-thumb { background:rgba(8,22,58,.18); border-radius:3px; }\
-    .tkmv-msg { max-width:86%; padding:11px 15px; border-radius:20px; font-size:13.5px; line-height:1.6; word-wrap:break-word; white-space:pre-wrap; box-shadow: 0 4px 18px rgba(8,22,58,.10); }\
+    .tkmv-msg { max-width:88%; padding:12px 16px; border-radius:8px; font-size:13.5px; line-height:1.6; word-wrap:break-word; overflow-wrap:anywhere; white-space:pre-wrap; box-shadow: 0 4px 18px rgba(8,22,58,.10); }\
     .tkmv-msg a { color:' + color + '; text-decoration:underline; font-weight:600; }\
-    .tkmv-msg-bot { background:rgba(255,255,255,.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color:#0b1b3a; border-bottom-left-radius:7px; align-self:flex-start; box-shadow: inset 0 1px 1px rgba(255,255,255,.6), 0 4px 18px rgba(8,22,58,.10); }\
-    .tkmv-msg-user { background: linear-gradient(135deg, #2b8bff, ' + color + '); color:#fff; border-bottom-right-radius:7px; align-self:flex-end; box-shadow: 0 6px 20px rgba(0,104,255,.34); }\
+    .tkmv-msg-bot { background:rgba(255,255,255,.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color:#0b1b3a; align-self:flex-start; box-shadow: inset 0 1px 1px rgba(255,255,255,.6), 0 4px 18px rgba(8,22,58,.10); }\
+    .tkmv-msg-user { background: linear-gradient(135deg, #2b8bff, ' + color + '); color:#fff; align-self:flex-end; box-shadow: 0 6px 20px rgba(0,104,255,.34); }\
     .tkmv-msg-user a { color:#dcebff; }\
     .tkmv-msg-time { font-size:10.5px; margin-top:5px; opacity:.6; }\
     .tkmv-msg-bot .tkmv-msg-time { color:#0b1b3a; }\
     .tkmv-msg-user .tkmv-msg-time { text-align:right; color:#fff; }\
     /* ===== Typing ===== */\
-    .tkmv-typing { display:flex; align-items:center; gap:5px; padding:13px 16px; background:rgba(255,255,255,.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius:20px; border-bottom-left-radius:7px; align-self:flex-start; box-shadow: 0 4px 18px rgba(8,22,58,.10); }\
+    .tkmv-typing { display:flex; align-items:center; gap:5px; padding:13px 16px; background:rgba(255,255,255,.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius:8px; align-self:flex-start; box-shadow: 0 4px 18px rgba(8,22,58,.10); }\
     .tkmv-typing span { width:8px; height:8px; background:#9bb3d6; border-radius:50%; animation:tkmv-typing 1.4s infinite; }\
     .tkmv-typing span:nth-child(2){ animation-delay:.2s; } .tkmv-typing span:nth-child(3){ animation-delay:.4s; }\
     @keyframes tkmv-typing { 0%,60%,100%{ transform:translateY(0); opacity:.4;} 30%{ transform:translateY(-6px); opacity:1;} }\
     /* ===== Quick questions ===== */\
     .tkmv-quick-questions { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }\
-    .tkmv-quick-btn { background:rgba(255,255,255,.62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color:' + color + '; padding:8px 14px; border-radius:22px; font-size:12.5px; font-weight:600; cursor:pointer; transition:all .2s; box-shadow: inset 0 1px 1px rgba(255,255,255,.6), 0 3px 12px rgba(8,22,58,.10); }\
+    .tkmv-quick-btn { background:rgba(255,255,255,.62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color:' + color + '; padding:9px 14px; border-radius:8px; font-size:12.5px; font-weight:600; cursor:pointer; transition:all .2s; box-shadow: inset 0 1px 1px rgba(255,255,255,.6), 0 3px 12px rgba(8,22,58,.10); }\
     .tkmv-quick-btn:hover { background: linear-gradient(135deg, #2b8bff, ' + color + '); color:#fff; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,104,255,.32); }\
     /* ===== Input ===== */\
     #tkmv-chat-input-area { padding:13px 14px; background:rgba(255,255,255,.5); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); display:flex; gap:9px; align-items:flex-end; flex-shrink:0; box-shadow: 0 -10px 24px -16px rgba(8,22,58,.25); }\
-    #tkmv-chat-input { flex:1; background:rgba(255,255,255,.9); border-radius:22px; padding:11px 17px; font-size:13.5px; color:#0b1b3a; outline:none; resize:none; max-height:84px; font-family:inherit; line-height:1.45; box-shadow: inset 0 1px 3px rgba(8,22,58,.08); transition: box-shadow .2s; }\
+    #tkmv-chat-input { flex:1; background:rgba(255,255,255,.9); border-radius:10px; padding:11px 16px; font-size:13.5px; color:#0b1b3a; outline:none; resize:none; max-height:84px; font-family:inherit; line-height:1.45; box-shadow: inset 0 1px 3px rgba(8,22,58,.08); transition: box-shadow .2s; }\
     #tkmv-chat-input::placeholder { color: rgba(11,27,58,.42); }\
     #tkmv-chat-input:focus { box-shadow: inset 0 1px 3px rgba(8,22,58,.08), 0 0 0 3px rgba(0,104,255,.2); }\
     #tkmv-chat-send { width:42px; height:42px; border-radius:50%; background: linear-gradient(135deg, #2b8bff, ' + color + '); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:transform .2s, box-shadow .2s, opacity .2s; flex-shrink:0; box-shadow: 0 6px 18px rgba(0,104,255,.4), inset 0 1px 1px rgba(255,255,255,.4); }\
